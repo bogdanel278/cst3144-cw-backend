@@ -6,10 +6,7 @@ const PORT =process.env.PORT || 3000;
 const client=new MongoClient(process.env.MONGODB_URI);
 let db;
 app.use(express.json());
-app.use("/images",express.static(path.join(__dirname,"images")));
-app.use("/images",(req,res)=>{
-    res.status(404).json({error:"image not found"});
-});
+
 app.use((req,res,next)=>{
     res.setHeader("Access-Control-Allow-Origin","*");
     res.setHeader("Access-Control-Allow-Methods","GET,POST,PUT,OPTIONS");
@@ -29,6 +26,10 @@ app.get("/lessons", async(req,res,) =>{
         res.status(500).json({error:err.message});
     }
 
+});
+app.use("/images",express.static(path.join(__dirname,"images")));
+app.use("/images",(req,res)=>{
+    res.status(404).json({error:"image not found"});
 });
 app.post("/orders", async (req,res) => {
     try {
