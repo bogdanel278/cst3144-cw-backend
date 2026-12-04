@@ -27,6 +27,14 @@ app.get("/lessons", async(req,res,) =>{
     }
 
 });
+app.get("/teachers", async (req, res) => {
+    try {
+        const teachers = await db.collection("teachers").find({}).toArray();
+        res.json(teachers);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
 app.use("/images",express.static(path.join(__dirname,"images")));
 app.use("/images",(req,res)=>{
     res.status(404).json({error:"image not found"});
