@@ -13,7 +13,9 @@ app.use((req,res,next)=>{
     console.log(`${new Date().toISOString()} ${req.method} ${req.url}`);
     next();
 });
-
+app.get("/",(req,res)=>{
+    res.send("After School API-try /lessons");
+});
 app.get("/lessons", async(req,res,) =>{
     try{
         const lessons=await db.collection("lessons").find({}).toArray();
