@@ -25,6 +25,15 @@ app.get("/lessons", async(req,res,) =>{
     }
 
 });
+app.post("/orders", async (req,res) => {
+    try {
+        const order = req.body;
+        const result = await db.collection("orders").insertOne(order);
+        res.status(201).json({message: "Order saved", id: result.insertedId });
+    } catch (err) {
+        res.status(500).json({error:err.message });
+    }
+});
 async function startServer(){
     await client.connect();
     db=client.db("afterschool");
