@@ -1,10 +1,15 @@
 const express=require("express");
-const {MongoClient}=require("mongodb");
+const {MongoClient, ObjectId}=require("mongodb");
 const app=express();
+const path=require("path");
 const PORT =process.env.PORT || 3000;
 const client=new MongoClient(process.env.MONGODB_URI);
 let db;
 app.use(express.json());
+app.use("/images",express.static(path.join(__dirname,"images")));
+app.use("/images",(req,res)=>{
+    res.status(404).json({error:"image not found"});
+});
 app.use((req,res,next)=>{
     res.setHeader("Access-Control-Allow-Origin","*");
     res.setHeader("Access-Control-Allow-Methods","GET,POST,PUT,OPTIONS");
@@ -32,6 +37,17 @@ app.post("/orders", async (req,res) => {
         res.status(201).json({message: "Order saved", id: result.insertedId });
     } catch (err) {
         res.status(500).json({error:err.message });
+    }
+});
+app.put("/lessons/:id", async (req, res) => {
+    try {
+        const result =await db.collection("lessons").updateOne(
+            {_id: new ObjectId(req.params.id)},
+            { $set: req.body }
+        );
+        res.json({message:"Lesson updated", matched: result.matchedCount });
+    } catch (err){
+        res.status(500).json({error: err.message });
     }
 });
 async function startServer(){
