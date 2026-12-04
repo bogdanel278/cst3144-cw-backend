@@ -1,15 +1,33 @@
 const express=require("express");
+const {MongoClient}=require("mongodb");
 const app=express();
 const PORT =process.env.PORT || 3000;
+const client=new MongoClient(process.env.MONGODB_URI);
+let db;
 app.use(express.json());
 app.use((req,res,next)=>{
+    res.setHeader("Access-Control-Allow-Origin","*");
+    res.setHeader("Access-Control-Allow-Methods","GET,POST,PUT,OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers","Content-Type");
+
     console.log(`${new Date().toISOString()} ${req.method} ${req.url}`);
     next();
 });
-app.get("/", (req,res,) =>{
-    res.send("api is running");
+
+app.get("/lessons", async(req,res,) =>{
+    try{
+        const lessons=await db.collection("lessons").find({}).toArray();
+        res.json(lessons);
+    }catch(err){
+        res.status(500).json({error:err.message});
+    }
 
 });
-app.listen(PORT, ()=>{
-    console.log(`server running ${PORT}`);
-});
+async function startServer(){
+    await client.connect();
+    db=client.db("afterschool");
+    console.log("mongo connected");
+    app.listen(PORT,()=>{
+        console.log(`server running ${PORT}`);
+    });
+}startServer();
